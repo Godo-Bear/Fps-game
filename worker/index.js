@@ -9,7 +9,7 @@ import { BUILD_REACH, MAX_STRUCTURES, STRUCTURES } from '../shared/structures.js
 import { ACHIEVEMENT_IDS } from '../shared/achievements.js';
 import { MASTERY_GUNS, MASTERY_TIERS, addMasteryKills, chooseSkin, cleanMastery } from '../shared/mastery.js';
 import {
-  cleanQuick, cleanQuickText, cleanSettings, limitFor, makeRoomCode, refundOldEmotes, DEFEND_POINTS, FFA_SPAWNS, FLAG_BASES, GUN_LADDERS, INFECT_DELAY, INFECTED, JUGG_HP, MAPS, MODE_SETTINGS, MP_MAPS,
+  cleanQuick, cleanQuickText, featuredMode, FEATURED_MODES, cleanSettings, limitFor, makeRoomCode, refundOldEmotes, DEFEND_POINTS, FFA_SPAWNS, FLAG_BASES, GUN_LADDERS, INFECT_DELAY, INFECTED, JUGG_HP, MAPS, MODE_SETTINGS, MP_MAPS,
   MATCH_SECONDS, MAX_HP, MAX_PLAYERS, MODES, POINT, RESPAWN_SECONDS, SUPPLY_EVERY, SUPPLY_FALL, SUPPLY_FIRST, SUPPLY_GUNS, SUPPLY_LAST, SUPPLY_MAX, SUPPLY_REACH, SURVIVORS, TEAM_SPAWNS,
 } from '../shared/modes.js';
 import { cleanWords, filterText, makeFilter, nameBlocked } from '../shared/filter.js';
@@ -285,29 +285,33 @@ export class GameDB extends DurableObject {
     if (e && e.id && !(e.endsAt && now > e.endsAt)) return e;
     // its time ran out: its announcement goes too
     if (e?.id && e.announced && this._announce()?.id === e.id) this.sql.exec("DELETE FROM config WHERE key = 'announce'");
-    // the hourly event: from minute `at` of every hour, for SCHEDULE_MINUTES
+    // the hourly featured mode: all hour long, a different multiplayer mode each hour
     const s = this._schedule();
     if (!s.on) return null;
-    const start = Math.floor((now - s.at * 60000) / 3600000) * 3600000 + s.at * 60000;
-    if (now - start >= SCHEDULE_MINUTES * 60000 || s.skip === start || e?.id === start) return null;
-    const p = EVENT_PRESETS[s.preset] || EVENT_PRESETS[0];
-    return this._startEvent({ name: p.name, theme: p.theme || null, boost: p.boost, startedAt: start, endsAt: start + SCHEDULE_MINUTES * 60000, by: 'Every hour', scheduled: true, announce: s.announce });
+    const start = Math.floor(now / 3600000) * 3600000;
+    // (an old Outfit Hunt that ended this hour doesn't count: the featured mode takes over)
+    if (s.skip === start || (e?.id === start && e.mode)) return null;
+    const mode = featuredMode(start);
+    return this._startEvent({ name: MODES[mode].name, mode, startedAt: start, endsAt: start + 3600000, by: 'Every hour', scheduled: true, announce: s.announce });
   }
   _schedule() {
     const s = this._config('schedule', {});
-    // on unless an admin turned it off (the owner asked for it to run from the start); always on the hour, :00 to :30
-    return { on: s.on !== false, preset: Number(s.preset) || 0, at: 0, announce: s.announce !== false, skip: s.skip || 0 };
+    // on unless an admin turned it off (the owner asked for it to run from the start); a new mode on every hour
+    return { on: s.on !== false, at: 0, announce: s.announce === true, skip: s.skip || 0 };
   }
   // puts an event on (replacing any other) and tells everyone if asked
-  _startEvent({ name, theme = null, boost = 1, startedAt = Date.now(), endsAt = 0, by, scheduled = false, announce = true }) {
+  // mode: the featured mode (the hourly one), or null for the admin's Red vs Blue vs zombies event
+  _startEvent({ name, mode = null, theme = null, boost = 1, startedAt = Date.now(), endsAt = 0, by, scheduled = false, announce = true }) {
     if (theme === 'halloween') endsAt = Math.min(endsAt || Infinity, halloweenEnd(startedAt)); // Halloween stops a week after Halloween, whatever length was picked
     const first = makeRoomCode(); // one room for everyone: its code goes out with the event, and the first person in opens it
-    const ev = { id: startedAt, name, by, startedAt, endsAt, boost, pieces: 0, announced: announce, room: first, rooms: [first], theme, scheduled };
+    const ev = { id: startedAt, name, mode, by, startedAt, endsAt, boost, pieces: 0, announced: announce, room: first, rooms: [first], theme, scheduled };
     this._setConfig('event', ev);
     if (announce) {
       // everyone gets told (until they press OK), on the menu or in a match
       const left = endsAt ? Math.round((endsAt - Date.now()) / 60000) : 0;
-      const text = theme === 'halloween'
+      const text = mode
+        ? `🎮 This hour's featured mode is ${name}! Go to Multiplayer and press JOIN EVENT to play it with everyone (${left} minutes left).`
+        : theme === 'halloween'
         ? `🎃 ${name} is LIVE! Every map has gone spooky. Go to Multiplayer and press JOIN EVENT: Red vs Blue vs the pumpkin-head zombies, with double puzzle-piece drops.`
           : `🎉 ${name} is LIVE${scheduled ? ` for ${left} minutes` : ''}! Go to Multiplayer and press JOIN EVENT: everyone's in one match, Red vs Blue vs the zombies, and kills drop puzzle pieces of new characters.`;
       this._setConfig('announce', { id: ev.id, text, from: by, at: Date.now() });
@@ -1340,7 +1344,7 @@ export class GameDB extends DurableObject {
         ev.rooms.push(best);
         this._setConfig(key, ev);
       }
-      return json({ code: best, rooms: ev.rooms.length });
+      return json({ code: best, rooms: ev.rooms.length, mode: ev.mode || 'event' });
     }
     // a puzzle piece picked up in an event match: the server picks which one
     if (path === '/event/piece' && method === 'POST') {
@@ -1620,15 +1624,14 @@ export class GameDB extends DurableObject {
       if (body.action === 'schedule') {
         const s = this._schedule();
         if ('on' in body) s.on = !!body.on;
-        if ('preset' in body && EVENT_PRESETS[Number(body.preset)]) s.preset = Number(body.preset);
         if ('announce' in body) s.announce = !!body.announce;
         this._setConfig('schedule', s);
-        const p = EVENT_PRESETS[s.preset];
-        return json({ schedule: s, event: this._event(), note: s.on ? `${p.name} now runs every hour, from :00 to :${SCHEDULE_MINUTES}.` : 'The hourly event is off.' });
+        return json({ schedule: s, event: this._event(), note: s.on ? `The featured mode is on: a new multiplayer mode every hour.` : 'The hourly featured mode is off.' });
       }
       // how it's going: event rooms and the players in them
-      const rooms = [...this.rooms.values()].filter((r) => r.mode === 'event' && Date.now() - r.at < 90000);
-      return json({ event: this._event(), schedule: this._schedule(), season: this._season(), rooms: rooms.length, players: rooms.reduce((n, r) => n + r.players, 0) });
+      const ev = this._event();
+      const rooms = [...this.rooms.values()].filter((r) => ev?.rooms?.includes(r.code) && Date.now() - r.at < 90000);
+      return json({ event: ev, schedule: this._schedule(), season: this._season(), rooms: rooms.length, players: rooms.reduce((n, r) => n + r.players, 0) });
     }
     // admin: every room on every server, private and event ones too
     if (path === '/admin/rooms' && method === 'POST') {
@@ -2092,7 +2095,14 @@ export class Room extends DurableObject {
     const create = url.searchParams.get('create') === '1';
     // the event room: no host, open to everyone, and bigger than a normal room
     if (create && url.searchParams.get('event') === '1' && this._humans().length === 0) {
-      this.mode = 'event';
+      // the hourly featured mode: that mode, with no host; otherwise the admin's Red vs Blue vs zombies event
+      const fm = url.searchParams.get('fmode');
+      this.featured = FEATURED_MODES.includes(fm);
+      this.mode = this.featured ? fm : 'event';
+      if (this.featured) {
+        this.map = MODES[fm].map || MP_MAPS[Math.floor(Math.random() * MP_MAPS.length)];
+        this.botFill = MODES[fm].coop ? 0 : 4; // a few bots so it's a match from the first player in (they leave as people join)
+      }
       this.open = true;
     }
     const pair = new WebSocketPair();
@@ -2106,7 +2116,7 @@ export class Room extends DurableObject {
     const humans = this._humans().length + [...this.players.values()].filter((o) => !o.bot && !o.joined).length;
     if (create && humans > 0) return fail('taken');
     if (!create && humans === 0) return fail('Room not found. Check the code.');
-    if (humans >= (this.mode === 'event' ? EVENT_MAX_PLAYERS : MAX_PLAYERS)) return fail('Room is full');
+    if (humans >= (this._hostless() ? EVENT_MAX_PLAYERS : MAX_PLAYERS)) return fail('Room is full');
 
     const p = {
       id: this.nextId++, ws: server, joined: false, name: 'Player', avatar: '🧟', color: '#e9d9b8', account: false,
@@ -2143,11 +2153,15 @@ export class Room extends DurableObject {
   _lobby() {
     this._report();
     return {
-      t: 'lobby', code: this.code, mode: this.mode, map: this.map, phase: this.phase, host: this.hostId, settings: this._set, open: !!this.open, bots: this.botFill,
+      t: 'lobby', code: this.code, mode: this.mode, featured: !!this.featured, map: this.map, phase: this.phase, host: this.hostId, settings: this._set, open: !!this.open, bots: this.botFill,
       players: [...this.players.values()].filter((p) => p.joined).map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, color: p.color, pet: p.pet || null, petSpot: p.petSpot, look: CHARACTERS_LIVE || MODES[this.mode]?.event || p.admin || ownsPaidChar(p.items) ? p.look || null : null, petLvl: p.petLvl, team: p.team, account: p.account, admin: !!p.admin, bot: !!p.bot })),
     };
   }
 
+  // event and featured-mode rooms: nobody hosts them (no settings, start button or kicking), they start by themselves
+  _hostless() {
+    return this.mode === 'event' || !!this.featured;
+  }
   // real people (not bots)
   _humans() {
     return [...this.players.values()].filter((p) => p.joined && !p.bot);
@@ -2282,7 +2296,7 @@ export class Room extends DurableObject {
           this._send(p, this._matchStart());
           this._spawn(p);
           this._fillBots(); // a bot makes room for a real player
-        } else if (this.mode === 'event' && this.phase === 'lobby') this._startMatch(); // events start as soon as someone's in
+        } else if (this._hostless() && this.phase === 'lobby') this._startMatch(); // events start as soon as someone's in
         else if (dropin && m.dropin && this.phase === 'lobby' && this._humans().length === 1) {
           // a solo game an admin is joining: a private co-op match at the wave they were on, straight away
           this.mode = 'coop';
@@ -2297,7 +2311,7 @@ export class Room extends DurableObject {
       }
       case 'mode':
         // nobody hosts the event room: it stays an event, and normal rooms can't become one
-        if (this.mode === 'event' || MODES[m.mode]?.event) return;
+        if (this._hostless() || MODES[m.mode]?.event) return;
         if (p.id === this.hostId && this.phase === 'lobby' && MODES[m.mode]) {
           this.mode = m.mode;
           if (MODES[m.mode].map) this.map = MODES[m.mode].map; // hide and seek: the map made for it (the host can still change it)
@@ -2305,14 +2319,14 @@ export class Room extends DurableObject {
         }
         break;
       case 'map':
-        if (p.id === this.hostId && this.phase === 'lobby' && MP_MAPS.includes(m.map) && this.mode !== 'event') {
+        if (p.id === this.hostId && this.phase === 'lobby' && MP_MAPS.includes(m.map) && !this._hostless()) {
           this.map = m.map;
           this._broadcast(this._lobby());
         }
         break;
       case 'set': {
         // the host's custom settings for the current mode
-        if (p.id !== this.hostId || this.phase !== 'lobby' || this.mode === 'event') return;
+        if (p.id !== this.hostId || this.phase !== 'lobby' || this._hostless()) return;
         const def = (MODE_SETTINGS[this.mode] || []).find((o) => o.key === m.key);
         if (!def || !def.options.some(([v]) => v === m.value)) return;
         this.settings[this.mode] = { ...this._set, [m.key]: m.value };
@@ -2372,7 +2386,7 @@ export class Room extends DurableObject {
       case 'kick': {
         // the host (or an admin) can remove someone from the room
         const target = this.players.get(m.id);
-        if (!target || target === p || !((p.id === this.hostId && this.mode !== 'event') || p.admin)) return;
+        if (!target || target === p || !((p.id === this.hostId && !this._hostless()) || p.admin)) return;
         this._send(target, { t: 'error', msg: `You were removed from the room by ${p.name}` });
         try {
           target.ws.close(1000, 'kicked');
@@ -2383,7 +2397,7 @@ export class Room extends DurableObject {
         break;
       }
       case 'start':
-        if (p.id === this.hostId && this.phase === 'lobby' && this.mode !== 'event') this._startMatch();
+        if (p.id === this.hostId && this.phase === 'lobby' && !this._hostless()) this._startMatch();
         break;
       case 's': // player state
         if (this.phase !== 'playing' || !p.alive) return;
@@ -2611,7 +2625,7 @@ export class Room extends DurableObject {
       }
       case 'bots': {
         // the host (or an admin): how many AI bots play
-        if ((p.id !== this.hostId && !p.admin) || !BOT_FILLS.includes(m.n)) return;
+        if (((p.id !== this.hostId || this._hostless()) && !p.admin) || !BOT_FILLS.includes(m.n)) return;
         this.botFill = m.n;
         if (this.phase === 'playing') this._fillBots();
         this._broadcast(this._lobby());
@@ -2660,7 +2674,7 @@ export class Room extends DurableObject {
       }
       case 'open':
         // the host lets quick play drop strangers into this room (or not)
-        if (p.id !== this.hostId || this.mode === 'event') return;
+        if (p.id !== this.hostId || this._hostless()) return;
         this.open = !!m.on;
         this._broadcast(this._lobby());
         this._report();
@@ -3274,9 +3288,9 @@ export class Room extends DurableObject {
       for (const p of this.players.values()) p.alive = false;
       this._broadcast(this._lobby());
       // events keep going: the next match starts by itself
-      if (MODES[this.mode]?.event)
+      if (this._hostless())
         setTimeout(() => {
-          if (this.phase === 'lobby' && MODES[this.mode]?.event && this._humans().length) this._startMatch();
+          if (this.phase === 'lobby' && this._hostless() && this._humans().length) this._startMatch();
         }, 4000);
     }, 12000);
   }

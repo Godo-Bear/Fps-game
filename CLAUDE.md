@@ -36,3 +36,6 @@ Before your next push after an upload: `git fetch origin main` and merge it so t
   in third person (host runs zombies, server keeps HP via `zhurt`/`zkill`). Kills drop puzzle pieces (src/puzzle.js);
   4 pieces unlock SWAT/Adventurer/King. Players see the Locker Character section once they own a piece.
   Never start an event yourself: the owner hosts them.
+- Every hour the event is a featured multiplayer mode (FEATURED_MODES / featuredMode in shared/modes.js, a new one
+  each UTC hour, all hour long): JOIN EVENT puts everyone in one hostless room of that mode (`?event=1&fmode=<mode>`,
+  `featured` rooms in worker/index.js, bots fill it). The Outfit Hunt (mode `event`) is now only when the owner starts it.

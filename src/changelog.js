@@ -2,6 +2,13 @@
 // Add new updates at the top (and bump the version) so players see the NEW badge.
 export const CHANGELOG = [
   {
+    v: '5.85', date: '30 Nov 2026', title: 'Featured mode every hour',
+    items: [
+      '🎮 The hourly Outfit Hunt is gone. Instead, every hour there\'s a new featured mode: Team Deathmatch, Co-op Survival, Free-for-all, Capture the Flag, Gun Game, Infection, Capture Point, One in the Chamber, Juggernaut, Defend the Points, Hide and Seek and Extraction, in turn.',
+      'Press JOIN EVENT in Multiplayer to play it with everyone: one room, no host, it starts by itself and goes again after each match. The card shows what\'s on and what\'s next.',
+    ],
+  },
+  {
     v: '5.84', date: '30 Nov 2026', title: 'Every character for everyone',
     items: [
       '🧍 The Character Creator is here! Every character is unlocked for everyone: Survivor, SWAT, Adventurer, King, the Astronaut, ⚽ Portugal #7 and 🏏 India #18. Pick one in Locker → Character.',

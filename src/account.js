@@ -3,7 +3,7 @@ import { SPECIAL_GEAR } from '../shared/gear.js';
 import { DROP_BOOSTS, EVENT_DURATIONS, EVENT_MAX_PLAYERS, EVENT_PRESETS, EVENT_POINTS, SCHEDULE_MINUTES, halloweenEnd, PIECE_COUNT, PIECE_SETS, ADMIN_CHARS, PAID_CHARS, GIFT_CHARS, ownsPaidChar, anyPieces, charUnlocked, piecesOf, totalPieces } from '../shared/events.js';
 import { AVATARS, CROSSHAIRS, DEFAULT_PROFILE, FINISHES, NAME_COLORS, PET_COLORS, PET_MASTERIES, PET_MAX_LEVEL, PET_SPOTS, TITLES, CHARACTERS_LIVE, LOOK_MODELS, MODEL_COLORS, LOOK_CLOTH, LOOK_HAIR_COLORS, LOOK_SKIN, CANDY_SHOP, ASTRONAUT_PRESETS, FIXED_LOOK, CRICKET_GEAR, DEALS, DEAL_COINS, DEAL_PRICE, EVENT_LEVEL, RETICLES, COSMETIC_LISTS, crosshairPaint, isDeal, cleanProfile, levelFromXp, ownsWolf, petLevel, petXpNeeded, xpForLevel, xpForRun } from '../shared/cosmetics.js';
 import { DEAL_ITEMS, SHOP, coinsForRun, cosmeticItemId, cosmeticPrice, priceOf, shopDef } from '../shared/shop.js';
-import { DEFAULT_QUICK, QUICK_LEN, QUICK_MAX, cleanQuick, refundOldEmotes } from '../shared/modes.js';
+import { DEFAULT_QUICK, QUICK_LEN, QUICK_MAX, cleanQuick, refundOldEmotes, featuredMode, FEATURED_MODES, MODES } from '../shared/modes.js';
 import { addProgress, claimQuest as claimQuestState, questView } from '../shared/quests.js';
 import { MASTERY_GUNS, MASTERY_TIERS, addMasteryKills, chooseSkin, cleanMastery, tierFor } from '../shared/mastery.js';
 import { GUNS, HALLOWEEN_GUNS } from './guns.js';
@@ -1988,15 +1988,14 @@ export class AccountUI {
         <p class="muted small" id="admin-event-desc">${esc(EVENT_PRESETS[0].desc)}</p>
         <div class="admin-grid"><button class="btn small ghost" id="admin-event-stop">⏹ END THE EVENT NOW</button></div>
       </div>
-      <div class="acard"><h4>⏰ Every hour <span class="muted small">(the third-person piece hunt by itself: on the hour to half past, then a break, every hour, never stopping until you turn it off)</span></h4>
+      <div class="acard"><h4>⏰ Featured mode <span class="muted small">(every hour, all hour long: a different multiplayer mode each hour, in turn, never stopping until you turn it off)</span></h4>
         <div id="admin-sched-status" class="muted small"></div>
+        <div id="admin-sched-list" class="muted small"></div>
         <form class="auth inline admin-row" id="admin-sched">
-          <select name="preset" title="Which event">${EVENT_PRESETS.map((p, i) => `<option value="${i}">${p.theme === 'halloween' ? '🎃' : '🧩'} ${esc(p.name)}</option>`).join('')}</select>
-          <label class="small"><input type="checkbox" name="announce" checked /> Announce each one</label>
+          <label class="small"><input type="checkbox" name="announce" /> Announce each one</label>
           <button class="btn small" data-on="1">⏰ TURN ON</button><button class="btn small ghost" data-on="0">TURN OFF</button>
         </form>
-        <div class="admin-grid"><button class="btn small" id="admin-sched-now">▶ START IT NOW (UNTIL HALF PAST)</button></div>
-        <p class="muted small">It starts on the hour (5:00, 6:00…) and ends at half past (5:30, 6:30…). Late, or want it early? START IT NOW runs it straight away until the next half past. END THE EVENT NOW (above) stops this hour's one; it comes back next hour. An event you start by hand always wins.</p>
+        <p class="muted small">Players press <b>JOIN EVENT</b> in Multiplayer and all land in one room of that mode (${EVENT_MAX_PLAYERS} a room, no host, a few bots until people fill it), which starts by itself and goes again after each match. END THE EVENT NOW (above) stops this hour's one; the next mode comes on the hour. An event you start by hand always wins while it's on.</p>
       </div>
       <div class="acard"><h4>ℹ️ How it works</h4>
         <p class="muted small">While it's on, the <b>JOIN EVENT</b> button in Multiplayer (under the room code) lights up. Everyone plays in <b>one match</b> (${EVENT_MAX_PLAYERS} players a room: when one fills up, a new one opens; no host): <b>Red vs Blue vs the zombies</b>, seen from behind their character, starting as the <b>Survivor</b>.
@@ -2157,7 +2156,7 @@ export class AccountUI {
         const r = await a.adminEvent({ action: 'status' });
         const e = r.event;
         el.innerHTML = e
-          ? `<b class="hot">🟢 LIVE: ${esc(e.name)}</b> · started by ${esc(e.by)} · ${e.endsAt ? `ends ${esc(new Date(e.endsAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }))}` : 'until you end it'} · ${e.boost}× drops<br/>${r.rooms} event match(es) · <b>${r.players}</b> player(s) in them · ${e.pieces || 0} piece(s) found`
+          ? `<b class="hot">🟢 LIVE: ${esc(e.name)}</b>${e.mode ? " (featured mode)" : ""} · started by ${esc(e.by)} · ${e.endsAt ? `ends ${esc(new Date(e.endsAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))}` : "until you end it"}${e.mode ? "" : ` · ${e.boost}× drops`}<br/>${r.rooms} event match(es) · <b>${r.players}</b> player(s) in them${e.mode ? "" : ` · ${e.pieces || 0} piece(s) found`}`
           : 'No event is on. Start one below.';
         showSched(r.schedule);
       } catch (err) {
@@ -2169,22 +2168,19 @@ export class AccountUI {
     const showSched = (s) => {
       const el = document.getElementById('admin-sched-status');
       if (!el || !s) return;
-      sched.preset.value = String(s.preset);
       sched.announce.checked = s.announce;
-      const p = EVENT_PRESETS[s.preset] || EVENT_PRESETS[0];
-      // the next one (or this one, while it's on), in your time
-      const now = Date.now();
-      let t = Math.floor((now - s.at * 60000) / 3600000) * 3600000 + s.at * 60000;
-      if (now - t >= SCHEDULE_MINUTES * 60000) t += 3600000;
+      // this hour's mode and the next few, in your time
+      const hour = Math.floor(Date.now() / 3600000) * 3600000;
       const at = (ms) => new Date(ms).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-      el.innerHTML = s.on ? `<b class="hot">🟢 ON</b>: ${esc(p.name)}, ${SCHEDULE_MINUTES} minutes every hour · ${t <= now ? `on now until ${at(t + SCHEDULE_MINUTES * 60000)}` : `next at ${at(t)}`}` : 'Off: nothing starts by itself.';
+      el.innerHTML = s.on ? `<b class="hot">🟢 ON</b>: this hour it's <b>${esc(MODES[featuredMode(hour)].name)}</b>` : 'Off: nothing starts by itself.';
+      document.getElementById('admin-sched-list').innerHTML = `Coming up: ${[1, 2, 3, 4, 5].map((i) => `${at(hour + i * 3600000)} ${esc(MODES[featuredMode(hour + i * 3600000)].name)}`).join(' · ')}<br/>All of them, in order: ${FEATURED_MODES.map((m) => esc(MODES[m].name)).join(', ')}`;
     };
     let schedOn = true;
     sched.querySelectorAll('[data-on]').forEach((b) => (b.onclick = () => (schedOn = b.dataset.on === '1')));
     sched.addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        const r = await a.adminEvent({ action: 'schedule', on: schedOn, preset: Number(sched.preset.value), announce: sched.announce.checked });
+        const r = await a.adminEvent({ action: 'schedule', on: schedOn, announce: sched.announce.checked });
         msg(r.note);
         showSched(r.schedule);
         evStatus();
@@ -2192,16 +2188,6 @@ export class AccountUI {
         msg(err.message);
       }
     });
-    document.getElementById('admin-sched-now').onclick = async () => {
-      const p = EVENT_PRESETS[Number(sched.preset.value)] || EVENT_PRESETS[0];
-      if (a.event && !confirm(`${a.event.name} is already on. Replace it with ${p.name} for ${SCHEDULE_MINUTES} minutes?`)) return;
-      try {
-        msg((await a.adminEvent({ action: 'start', name: p.name, theme: p.theme || null, minutes: SCHEDULE_MINUTES, halfPast: true, boost: p.boost, announce: sched.announce.checked })).note);
-        evStatus();
-      } catch (err) {
-        msg(err.message);
-      }
-    };
     evStatus();
     // the real-money shop items
     const paidList = () => {

@@ -395,10 +395,11 @@ export class Multiplayer {
     return 'Could not create a room, try again';
   }
   // the event room: everyone in the game plays in this one room. The first one in opens it.
-  async joinEvent(code) {
+  // fmode: the hourly featured mode the room plays (null for the admin's event)
+  async joinEvent(code, fmode = null) {
     let err = await this.join(code);
     if (err && /not found/i.test(err)) {
-      err = await this._connect(code, true, true);
+      err = await this._connect(code, true, true, fmode);
       if (err === 'taken') err = await this.join(code); // someone opened it at the same moment
     }
     return err;
@@ -410,13 +411,13 @@ export class Multiplayer {
   }
 
   // Resolves with null on success or an error message.
-  _connect(code, create, event = false) {
+  _connect(code, create, event = false, fmode = null) {
     this.leave(true);
     return new Promise((resolve) => {
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
       let ws;
       try {
-        ws = new WebSocket(`${proto}://${location.host}/api/room/${code}/ws${create ? `?create=1${event ? '&event=1' : ''}` : ''}`);
+        ws = new WebSocket(`${proto}://${location.host}/api/room/${code}/ws${create ? `?create=1${event ? `&event=1${fmode && fmode !== 'event' ? `&fmode=${encodeURIComponent(fmode)}` : ''}` : ''}` : ''}`);
       } catch {
         resolve("Can't connect to the server");
         return;
@@ -1158,13 +1159,13 @@ export class Multiplayer {
     if (!l) return;
     const mode = MODES[l.mode];
     // nobody hosts the event room: no settings, start button or kicking (except admins)
-    const host = this.isHost() && !mode.event;
+    const host = this.isHost() && !mode.event && !l.featured; // the featured mode has no host either
     const canKick = host || this.me?.admin;
     const admin = !!this.me?.admin;
     // admins can move anyone between teams
     const mover = (p) => (admin && mode.teams ? ['red', 'blue'].filter((t) => t !== p.team).map((t) => `<button class="kick tmove ${t}" data-moveteam="${t}" data-pid="${p.id}" title="Move to ${t}">→${t === 'red' ? 'R' : 'B'}</button>`).join('') : '');
     const player = (p) =>
-      `<div class="lp ${p.id === this.myId ? 'me' : ''}"><span>${esc(p.avatar)}</span><b style="color:${esc(p.color)}">${esc(p.name)}</b>${p.admin ? '<i class="admin">⭐ADMIN</i>' : ''}${p.id === l.host && !mode.event ? '<i>HOST</i>' : ''}${p.account ? '' : '<em>guest</em>'}${mover(p)}${canKick && p.id !== this.myId ? `<button class="kick" data-kick="${p.id}" title="Kick">✕</button>` : ''}</div>`;
+      `<div class="lp ${p.id === this.myId ? 'me' : ''}"><span>${esc(p.avatar)}</span><b style="color:${esc(p.color)}">${esc(p.name)}</b>${p.admin ? '<i class="admin">⭐ADMIN</i>' : ''}${p.id === l.host && !mode.event && !l.featured ? '<i>HOST</i>' : ''}${p.account ? '' : '<em>guest</em>'}${mover(p)}${canKick && p.id !== this.myId ? `<button class="kick" data-kick="${p.id}" title="Kick">✕</button>` : ''}</div>`;
     let roster;
     if (mode.teams && !mode.autoTeams) {
       roster = ['red', 'blue']
@@ -1192,6 +1193,6 @@ export class Multiplayer {
     $('lobby-roster').innerHTML = roster;
     const start = $('lobby-start');
     start.style.display = host && l.phase === 'lobby' ? '' : 'none';
-    $('lobby-wait').textContent = l.phase === 'playing' ? 'Match in progress, joining…' : host ? `${l.players.length} player${l.players.length === 1 ? '' : 's'} in the room` : 'Waiting for the host to start…';
+    $('lobby-wait').textContent = l.phase === 'playing' ? 'Match in progress, joining…' : host ? `${l.players.length} player${l.players.length === 1 ? '' : 's'} in the room` : l.featured || mode.event ? 'Starting by itself…' : 'Waiting for the host to start…';
   }
 }

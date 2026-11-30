@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CHARACTERS_LIVE, FINISHES, crosshairPaint, levelFromXp, petHas, petLevel, CANDY_DROPS } from '../shared/cosmetics.js';
-import { EVAC_HOLD, INFECTED, JUGG_HP, MAPS, MODES, SOLO_MAP, SURVIVORS, quickWheel } from '../shared/modes.js';
+import { EVAC_HOLD, INFECTED, JUGG_HP, MAPS, MODES, SOLO_MAP, SURVIVORS, featuredMode, quickWheel } from '../shared/modes.js';
 import { ACHIEVEMENTS, ACHIEVEMENT_BY_ID } from '../shared/achievements.js';
 import { termsHtml } from '../shared/terms.js';
 import { MAX_SAVES, SAVE_NAME_MAX, cleanSaveName } from '../shared/saves.js';
@@ -3398,7 +3398,7 @@ function updateMyAvatar(dt) {
   a.root.visible = (thirdPerson() || (player.dead && !!a.model && isEvent())) && !tank.on;
 }
 
-// the Join Event buttons (Multiplayer, under the room code): the main event (the hourly Outfit Hunt, third person),
+// the Join Event buttons (Multiplayer, under the room code): the main event (the hourly featured mode, or the admin's event),
 // lit up while it's on, and the Halloween match, shown all through Halloween
 const fmtLeft = (endsAt) => {
   const left = Math.max(0, endsAt - Date.now());
@@ -3414,11 +3414,16 @@ function renderEventCard() {
   btn.disabled = !e;
   btn.classList.toggle('live', !!e);
   const pieces = `Your pieces: <b>${totalPieces(account.items)}/${PIECE_COUNT}</b>`;
+  const nextHour = Math.ceil((Date.now() + 1) / 3600000) * 3600000;
+  const at = (ms) => new Date(ms).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   if (!e) {
-    btn.textContent = '🧩 JOIN EVENT (THIRD PERSON)';
-    // the hourly one: back on the hour
-    const next = new Date(Math.ceil(Date.now() / 3600000) * 3600000);
-    info.innerHTML = `Not on right now: the third-person Outfit Hunt is on every hour from :00 to :30 (next at <b>${next.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</b>).`;
+    btn.textContent = '🎮 JOIN EVENT';
+    info.innerHTML = 'The featured mode is off right now.';
+  } else if (e.mode) {
+    // the hourly featured mode: a different multiplayer mode every hour
+    const m = MODES[e.mode];
+    btn.textContent = `🎮 JOIN EVENT: ${m?.name || e.name}`;
+    info.innerHTML = `This hour's featured mode: everyone in one room (up to ${EVENT_MAX_PLAYERS}), no host, a new match by itself after each one${m?.desc ? `<br/>${esc(m.desc)}` : ''}<br/>${fmtLeft(e.endsAt)} · next: <b>${esc(MODES[featuredMode(nextHour)].name)}</b> at ${at(nextHour)}`;
   } else {
     btn.textContent = `🧩 JOIN EVENT: ${e.name} (third person)`;
     info.innerHTML = `Red vs Blue vs the zombies, up to ${EVENT_MAX_PLAYERS} a match, seen from behind your character · 🧩 pieces unlock new characters${e.boost > 1 ? ` · <b>${e.boost}× drops!</b>` : ''}<br/>${e.endsAt ? `${fmtLeft(e.endsAt)} · ` : ''}${pieces}`;
@@ -3440,13 +3445,14 @@ async function joinEvent(which = null) {
   let err = null;
   for (let i = 0; i < 4; i++) {
     let code;
+    let fmode = null;
     try {
-      code = (await account.eventRoom(full, which)).code;
+      ({ code, mode: fmode } = await account.eventRoom(full, which));
     } catch (e) {
       err = e.message;
       break;
     }
-    err = await mp.joinEvent(code);
+    err = await mp.joinEvent(code, fmode);
     if (!err || !/full/i.test(err)) break;
     full.push(code);
   }

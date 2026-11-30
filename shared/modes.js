@@ -18,6 +18,11 @@ export const MODES = {
 };
 
 // Gun Game: the guns you go through, one per kill. The last one is always the knife.
+// The hourly featured mode (Multiplayer → JOIN EVENT): a different mode every hour (UTC hours, the same for everyone),
+// all of them in turn, everyone in one room (no host) that starts by itself and goes again after each match.
+export const FEATURED_MODES = ['tdm', 'coop', 'ffa', 'ctf', 'gungame', 'infect', 'koth', 'oitc', 'jugg', 'defend', 'hide', 'extract'];
+export const featuredMode = (t = Date.now()) => FEATURED_MODES[Math.floor(t / 3600000) % FEATURED_MODES.length];
+
 export const GUN_LADDERS = {
   short: ['rifle', 'shotgun', 'revolver', 'sniper', 'knife'],
   normal: ['rifle', 'smg', 'shotgun', 'revolver', 'lmg', 'dmr', 'sniper', 'launcher', 'knife'],
