@@ -2,6 +2,14 @@
 // Add new updates at the top (and bump the version) so players see the NEW badge.
 export const CHANGELOG = [
   {
+    v: '5.84', date: '30 Nov 2026', title: 'Every character for everyone',
+    items: [
+      '🧍 The Character Creator is here! Every character is unlocked for everyone: Survivor, SWAT, Adventurer, King, the Astronaut, ⚽ Portugal #7 and 🏏 India #18. Pick one in Locker → Character.',
+      'Recolour them (skin, hair, outfit and gear) any way you like, or pick the cricketer\'s batting gear. Everyone sees your character online, and your arms in first person match it.',
+      '🎃 Halloween is over: the maps are back to normal and the Halloween match has closed. Any Halloween skins you got are still yours.',
+    ],
+  },
+  {
     v: '5.83', date: '30 Nov 2026', title: 'Top tabs fixed',
     items: ['Fixed: the tabs at the top (Locker, Shop, Updates…) did nothing while the sign up screen was showing. It now opens under the tabs, so they always work.'],
   },
@@ -910,10 +918,6 @@ export const UPCOMING = [
     items: ['Battle royale with bots: the safe zone shrinks and zombies flood in behind it. Be the last one alive.'],
   },
   {
-    v: 'soon-halloween', title: '🎃 Halloween Event',
-    items: ['A pumpkin-head zombie boss, a foggy night map, candy to collect for limited-time skins, and jack-o\'-lanterns on the zombies.'],
-  },
-  {
     v: 'soon-challenges', title: '🏅 Weekly Challenges',
     items: ['Bigger challenges on top of the daily quests, like "50 headshots" or "win 3 Gun Game matches", for skins and XP.'],
   },
@@ -922,20 +926,8 @@ export const UPCOMING = [
     items: ['Level up through each season to unlock rewards, with a free track and a premium track.'],
   },
   {
-    v: 'soon-creator', title: '👕 Character Creator',
-    items: ['Make your own look: outfits, hats and colours for your character.'],
-  },
-  {
     v: 'soon-ranked', title: '🏆 Ranked PvP',
     items: ['Ranked matches from Bronze to Diamond, with your rank shown next to your name and a ranked leaderboard.'],
-  },
-  {
-    v: 'soon-characters', title: '🧍 Character Creator',
-    items: [
-      'Pick your character: Survivor, Adventurer, SWAT, King or the classic blocky soldier, fully animated.',
-      'Make it yours: skin tone, hair, outfits and gear in any colour you like.',
-      'Everyone sees your character in online games, and your arms in first person match it.',
-    ],
   },
   {
     v: 'soon-pets', title: '🐾 More Pets with Powers',

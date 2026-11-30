@@ -1668,9 +1668,9 @@ export class AccountUI {
       .join('');
     // the sections, in the order an admin set (✏️ EDIT)
     const sections = {
-      halloween: () => (isHalloween() ? this._candyShop() : ''),
+      halloween: () => '', // (Halloween is over)
       paid: () => this._paidShop(edit, editForm, tools),
-      characters: () => this._charShop(),
+      characters: () => '', // (every character is free for everyone now)
       deals: () => this._deals(),
       upgrades: () => `<h4>Upgrades <span class="muted small">(solo runs; the flashlight in every mode)</span></h4>
       <div class="shop-grid">${SHOP.filter((s) => s.kind === 'upgrade').map(card).join('')}</div>`,
@@ -1855,10 +1855,6 @@ export class AccountUI {
       <div id="admin-players" class="admin-players muted">Loading…</div>
       <form class="auth inline admin-row" id="admin-give"><input name="u" maxlength="40" placeholder="Player name" required /><input name="c" type="number" placeholder="Coins (minus takes away)" required /><button class="btn small">🪙 GIVE COINS</button></form>
       </div>
-      <div class="acard"><h4>🧍 Give a character <span class="muted small">(to anyone, yourself too: they wear it from Locker → Character)</span></h4>
-        <form class="auth inline admin-row" id="admin-give-char"><input name="u" maxlength="40" placeholder="Player name" required />
-          <select name="c">${GIFT_CHARS.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join('')}</select>
-          <button class="btn small" data-on="1">🎁 GIVE</button><button class="btn small ghost" data-on="0">TAKE BACK</button></form></div>
       <div class="acard"><h4>🔑 Set a password <span class="muted small">(a player forgot theirs: give them a new one, then tell them it)</span></h4>
       <form class="auth inline admin-row" id="admin-setpw"><input name="who" maxlength="120" placeholder="Player name or email" required autocomplete="off" /><input name="pw" maxlength="72" placeholder="New password (6+ characters)" required autocomplete="off" /><button class="btn small">🔑 SET PASSWORD</button></form>
       <p class="muted small">Works even with a made-up email. It also tells you the email they log in with.</p>
@@ -2002,23 +1998,6 @@ export class AccountUI {
         <div class="admin-grid"><button class="btn small" id="admin-sched-now">▶ START IT NOW (UNTIL HALF PAST)</button></div>
         <p class="muted small">It starts on the hour (5:00, 6:00…) and ends at half past (5:30, 6:30…). Late, or want it early? START IT NOW runs it straight away until the next half past. END THE EVENT NOW (above) stops this hour's one; it comes back next hour. An event you start by hand always wins.</p>
       </div>
-      <div class="acard"><h4>🎃 Halloween season <span class="muted small">(on for everyone until the end of 7 November; END stops it, START brings it back)</span></h4>
-        <div id="admin-season-status" class="muted small">${a.season ? `<b class="hot">🟢 ON</b> until the end of ${esc(new Date(a.season.endsAt - 1).toLocaleDateString(undefined, { day: 'numeric', month: 'long', timeZone: 'UTC' }))}` : 'Off.'}</div>
-        <form class="auth inline admin-row" id="admin-season"><label class="small">until the end of <input name="until" type="date" value="${new Date(halloweenEnd() - 1).toISOString().slice(0, 10)}" /></label>
-          <label class="small"><input type="checkbox" name="announce" checked /> Announce it</label>
-          <button class="btn small">🎃 START HALLOWEEN</button></form>
-        <div class="admin-grid"><button class="btn small ghost" id="admin-season-stop">END HALLOWEEN NOW</button></div>
-        <p class="muted small">The whole game goes Halloween for everyone until that day (a week after Halloween to start with), then it ends by itself. The Halloween Night event above does the same just while it's on, and it also stops by itself a week after Halloween. Halloween guns (${HALLOWEEN_GUNS.map((id) => `${GUNS[id].icon} ${GUNS[id].name}`).join(', ')}) turn up around the maps, and the shop sells glowing Halloween gun skins for candy.</p>
-        <p class="muted small">While it's on, every map (solo and online) turns into a foggy purple night with jack-o'-lanterns, little graveyards, bubbling cauldrons, pumpkin-head scarecrows, string lights, ghosts and bats, and the zombies wear pumpkin heads. Maps already loaded change when the next one loads.</p>
-        <p class="muted small">Candy: zombies drop sweets while it's on (bosses a big pile), spent in the 🎃 Halloween shop at the top of the Shop on cosmetics nobody else can get (gun finishes, avatars, titles, name colours, crosshairs).</p>
-        <div class="admin-grid"><button class="btn small ghost" id="admin-candy">🍬 GIVE ME 200 CANDY (TEST)</button></div>
-        <div class="admin-grid"><button class="btn small ghost" id="admin-halloween-preview">${act?.halloweenPreview?.() ? '👻 PREVIEW ON (ONLY YOU) · TURN OFF' : '👻 PREVIEW IT (ONLY YOU)'}</button></div></div>
-      <div class="acard"><h4>🎁 Give Halloween stuff <span class="muted small">(to anyone: candy, gun skins and the rest of the Halloween shop)</span></h4>
-        <form class="auth inline admin-row" id="admin-give-candy"><input name="u" maxlength="40" placeholder="Player name" required /><input name="n" type="number" placeholder="Candy (minus takes away)" required /><button class="btn small">🍬 GIVE CANDY</button></form>
-        <form class="auth inline admin-row" id="admin-give-cos"><input name="u" maxlength="40" placeholder="Player name" required />
-          <select name="item">${CANDY_SHOP.map(([kind, id, label, , , glow]) => `<option value="${cosmeticItemId(kind, id)}">${kind === 'finish' ? `🔫 Gun skin: ${esc(label)}${glow ? ' (glows)' : ''}` : `${KIND_NAMES[kind]}: ${esc(kind === 'avatar' ? `${id} ${label}` : label)}`}</option>`).join('')}</select>
-          <button class="btn small" data-on="1">🎁 GIVE</button><button class="btn small ghost" data-on="0">TAKE</button></form>
-      </div>
       <div class="acard"><h4>ℹ️ How it works</h4>
         <p class="muted small">While it's on, the <b>JOIN EVENT</b> button in Multiplayer (under the room code) lights up. Everyone plays in <b>one match</b> (${EVENT_MAX_PLAYERS} players a room: when one fills up, a new one opens; no host): <b>Red vs Blue vs the zombies</b>, seen from behind their character, starting as the <b>Survivor</b>.
         Teams score ${EVENT_POINTS.player} points for an enemy, ${EVENT_POINTS.zombie} for a zombie, ${EVENT_POINTS.special} for a big or mutated one and ${EVENT_POINTS.boss} for a boss (one comes every 3 minutes). A new match starts by itself after each one.
@@ -2054,7 +2033,7 @@ export class AccountUI {
           <select name="what">
             <optgroup label="🐺 Wolf companion (${esc(a.wolfPrice)}, a level ${esc(a.wolfLevelPrice)})"><option value="wolf">🐺 The wolf</option><option value="wolflvl">⏫ 1 wolf level</option></optgroup>
             <optgroup label="💵 Specials (your items)" id="admin-give-specials"></optgroup>
-            <optgroup label="🧍 Characters">${GIFT_CHARS.map(([id, n]) => `<option value="skin:${id}">${esc(n)}${PAID_CHARS[id] ? ` (${esc(PAID_CHARS[id].price)})` : ''}</option>`).join('')}</optgroup>
+
             <optgroup label="💵 ${DEAL_PRICE} Deals">${DEAL_ITEMS.map((id) => SHOP.find((d) => d.id === id)).map((d) => `<option value="item:${d.id}">${d.icon} Run item: ${esc(d.name)} (+1)</option>`).join('')}${DEALS.map(([kind, id, label]) => `<option value="${cosmeticItemId(kind, id)}">${KIND_NAMES[kind]}: ${esc(kind === 'avatar' ? `${id} ${label}` : label)}</option>`).join('')}</optgroup>
           </select>
           <button class="btn small" data-on="1">🎁 GIVE</button><button class="btn small ghost" data-on="0">TAKE BACK</button></form>
@@ -2223,53 +2202,6 @@ export class AccountUI {
         msg(err.message);
       }
     };
-    // the Halloween season
-    const seasonForm = document.getElementById('admin-season');
-    const seasonStatus = () => {
-      const el = document.getElementById('admin-season-status');
-      if (el) el.innerHTML = a.season ? `<b class="hot">🟢 ON</b> until the end of ${esc(new Date(a.season.endsAt - 1).toLocaleDateString(undefined, { day: 'numeric', month: 'long', timeZone: 'UTC' }))}` : 'Off.';
-    };
-    seasonForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!a.season && !confirm('Start Halloween for everyone now?')) return;
-      try {
-        msg((await a.adminSeason({ action: 'start', until: seasonForm.until.value, announce: seasonForm.announce.checked })).note);
-        seasonStatus();
-      } catch (err) {
-        msg(err.message);
-      }
-    });
-    document.getElementById('admin-season-stop').onclick = async () => {
-      if (!a.season || !confirm('End Halloween for everyone now?')) return;
-      try {
-        msg((await a.adminSeason({ action: 'stop' })).note);
-        seasonStatus();
-      } catch (err) {
-        msg(err.message);
-      }
-    };
-    // Halloween stuff for anyone
-    document.getElementById('admin-give-candy').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const f = new FormData(e.target);
-      try {
-        msg((await a.adminPlayer(String(f.get('u')).trim(), 'candy', { n: Number(f.get('n')) })).note);
-      } catch (err) {
-        msg(err.message);
-      }
-    });
-    const cosForm = document.getElementById('admin-give-cos');
-    let cosOn = true;
-    cosForm.querySelectorAll('[data-on]').forEach((b) => (b.onclick = () => (cosOn = b.dataset.on === '1')));
-    cosForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const f = new FormData(cosForm);
-      try {
-        msg((await a.adminPlayer(String(f.get('u')).trim(), 'cosmetic', { item: f.get('item'), on: cosOn })).note);
-      } catch (err) {
-        msg(err.message);
-      }
-    });
     evStatus();
     // the real-money shop items
     const paidList = () => {
@@ -2329,19 +2261,6 @@ export class AccountUI {
         e.target.reset();
         paidFields();
         paidList();
-      } catch (err) {
-        msg(err.message);
-      }
-    });
-    // give (or take back) a character
-    const charForm = document.getElementById('admin-give-char');
-    let charOn = true;
-    charForm?.querySelectorAll('[data-on]').forEach((b) => (b.onclick = () => (charOn = b.dataset.on === '1')));
-    charForm?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const f = new FormData(charForm);
-      try {
-        msg((await a.adminPlayer(String(f.get('u')).trim(), 'skin', { id: f.get('c'), on: charOn })).note);
       } catch (err) {
         msg(err.message);
       }

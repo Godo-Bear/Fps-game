@@ -26,10 +26,11 @@ Before your next push after an upload: `git fetch origin main` and merge it so t
 - The "Coming soon" tab lists planned updates (`UPCOMING` in `src/changelog.js`, no dates). When one ships, move it into
   `CHANGELOG`. The Story Campaign is meant to ship together with the new modes as one big update.
 - The wolf companion is live (paid in hand; levels 50c). Vehicles only in certain rounds.
-- The Character Creator (src/character.js, Locker section) is built but hidden for a big launch: `CHARACTERS_LIVE = false`
-  in shared/cosmetics.js (admins see a preview). Don't launch it until the owner says; then flip it, move the
-  "Character Creator" entry from UPCOMING into CHANGELOG. The 3D characters (Man/Survivor, Adventurer, SWAT, King: Quaternius, rigged) are in it
-  (CHARACTER_MODELS in src/character.js); online their gun position on the model may need tuning at launch.
+- The Character Creator (src/character.js, Locker section) is live: `CHARACTERS_LIVE = true` in shared/cosmetics.js, and
+  every character is unlocked for everyone (`charUnlocked` in shared/events.js returns true). CHARACTER_MODELS in
+  src/character.js holds the 3D characters (Quaternius Survivor, Adventurer, SWAT, King, Astronaut, and the Survivor in the
+  Portugal #7 and India #18 kits).
+- Halloween has been taken out (no seasons: `_season()` in worker/index.js returns null).
 - Events (admin panel → 🎉 Events, shared/events.js): the admin starts/ends them; everyone joins ONE room (code in the
   event rooms of 20 (GameDB /event/room fills one, then opens the next; normal rooms 16), no host controls; JOIN EVENT button in the Multiplayer menu); mode `event` = Red vs Blue vs zombies
   in third person (host runs zombies, server keeps HP via `zhurt`/`zkill`). Kills drop puzzle pieces (src/puzzle.js);

@@ -145,7 +145,7 @@ export const PET_SPOTS = [['right', 'On my right'], ['left', 'On my left'], ['fr
 
 // The character creator is saved for a big update: until CHARACTERS_LIVE is true, only admins see it
 // (as a preview) and everyone looks the default. Flip it to launch.
-export const CHARACTERS_LIVE = false;
+export const CHARACTERS_LIVE = true;
 
 import { ADMIN_CHARS, PAID_CHARS, charUnlocked } from './events.js';
 

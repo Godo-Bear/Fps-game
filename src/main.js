@@ -3510,7 +3510,7 @@ try {
 } catch {
   /* private window */
 }
-const wantHalloween = () => account.event?.theme === 'halloween' || account.season?.theme === 'halloween' || (account.admin && halloweenPreview);
+const wantHalloween = () => false; // (Halloween is over: no spooky maps, pumpkin zombies or candy)
 function syncHalloween() {
   setHalloween(wantHalloween());
 }

@@ -22,11 +22,10 @@ export const ownsPaidChar = (items) => Object.keys(items || {}).some((k) => k.st
 // every character an admin can give: [id, name]. The event ones are all four of their pieces.
 export const GIFT_CHARS = [['swat', '🪖 SWAT'], ['adventurer', '🎒 Adventurer'], ['king', '👑 King'], ['astronaut', '🧑‍🚀 Astronaut'], ['footballer', '⚽ Portugal #7'], ['cricketer', '🏏 India #18']];
 // The Survivor is everyone's; the others once all four pieces are found (admins have them all).
-export function charUnlocked(items, char, admin = false) {
-  if (char === 'man' || admin) return true;
-  // the Astronaut and the $10 ones: given by an admin (items[`skin_<id>`])
-  if (ADMIN_CHARS.includes(char) || PAID_CHARS[char]) return !!items?.[`skin_${char}`];
-  return piecesOf(items, char).length === 4;
+// Every character is unlocked for everyone now (the owner's call): SWAT, Adventurer, King, the Astronaut,
+// Portugal #7 and India #18 as well as the Survivor. (Event pieces are still collected, for coins once you have them all.)
+export function charUnlocked() {
+  return true;
 }
 export const anyPieces = (items) => PIECE_SETS.some((s) => piecesOf(items, s.char).length > 0);
 export const totalPieces = (items) => PIECE_SETS.reduce((n, s) => n + piecesOf(items, s.char).length, 0);
@@ -67,7 +66,6 @@ export const DEFAULT_EVENT_NAME = 'Outfit Hunt';
 export const EVENT_PRESETS = [
   { name: 'Outfit Hunt', minutes: 60, boost: 1, desc: 'Red vs Blue vs the zombies: collect puzzle pieces to unlock SWAT, Adventurer and King.' },
   // theme: how the whole game looks while it's on (every map, solo too)
-  { name: 'Halloween Night', minutes: 1440, boost: 2, theme: 'halloween', desc: 'Every map turns spooky while it\'s on (solo too): a foggy purple night, jack-o\'-lanterns, graveyards, cauldrons, ghosts and bats, and zombies in pumpkin heads (every boss has a big glowing one). Plays like Outfit Hunt, with double drops.' },
 ];
 export const EVENT_THEMES = ['halloween'];
 // Event rooms hold this many; when one fills up, the next player opens a new one (same event, same drops).

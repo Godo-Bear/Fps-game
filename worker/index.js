@@ -56,8 +56,6 @@ const ONLINE_MS = 3 * 60000;
 const LIVE_MS = 45000;
 // weeks since 5 Jan 2026 (a Monday): the weekly challenge resets every Monday 00:00 UTC
 // what an admin's real-money shop item gives when they hand it out
-// the end of Halloween 2026's season: the end of 7 November (UTC)
-const HALLOWEEN_2026_END = Date.UTC(2026, 10, 8);
 const PAID_GIVES = ['none', 'coins', 'candy', 'gun', 'gear', 'cosmetic', 'wolf', 'namecolor', 'nametag'];
 // the Shop's sections, in the order an admin can change (admin: ✏️ EDIT in the Shop)
 const SHOP_SECTIONS = ['halloween', 'paid', 'characters', 'deals', 'upgrades', 'guns', 'items', 'pets', 'cosmetics'];
@@ -318,17 +316,9 @@ export class GameDB extends DurableObject {
   }
 
   // the season the admin started (Halloween: the whole game themed, candy, its shop and guns), or null once it's over
+  // the admin's season (Halloween): taken out of the game, so there's never one running now
   _season() {
-    let s = this._config('season');
-    // Halloween 2026 starts by itself (the owner asked for it on straight away) and runs to a week after Halloween,
-    // unless an admin has started or ended one already
-    if (!s && Date.now() < HALLOWEEN_2026_END) {
-      const now = Date.now();
-      s = { id: now, theme: 'halloween', by: 'War Grounds', startedAt: now, endsAt: HALLOWEEN_2026_END };
-      this._setConfig('season', s);
-      this._setConfig('announce', { id: now, text: '🎃 HALLOWEEN IS HERE! Every map has gone spooky, zombies drop 🍬 candy, Halloween guns are hiding around the maps and the 🎃 Halloween shop is open (top of the Shop) with gun skins you can only get now. On until 7 November.', from: 'War Grounds', at: now });
-    }
-    return s && s.theme && s.endsAt > Date.now() ? s : null;
+    return null;
   }
   // the Halloween match: its own event (rooms, pieces) open all through the Halloween season, next to the main one
   _hwEvent() {
@@ -346,7 +336,7 @@ export class GameDB extends DurableObject {
   }
   // is Halloween on (a Halloween event or the season)
   _halloween() {
-    return this._event()?.theme === 'halloween' || this._season()?.theme === 'halloween';
+    return false; // (Halloween is over)
   }
 
   // the admin's shop items: real money (paid to the owner in person; the admin gives them out) or coins (bought
