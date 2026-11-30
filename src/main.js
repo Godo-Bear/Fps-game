@@ -4534,7 +4534,7 @@ window.addEventListener('resize', measureTopBar);
 function showPage(id) {
   const docked = inLobby();
   if (docked) {
-    accountUI.close();
+    accountUI.close(true);
     for (const p of PAGES) if (p !== id) hidePage(p);
   }
   $(id).classList.toggle('docked', docked);
@@ -4550,7 +4550,7 @@ function hidePage(id) {
 }
 function closeLobbyPages() {
   for (const p of PAGES) if ($(p).classList.contains('docked')) hidePage(p);
-  if (accountUI.docked) accountUI.close();
+  if (accountUI.docked) accountUI.close(true);
 }
 function lobbyHome() {
   closeLobbyPages();

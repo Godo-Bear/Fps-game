@@ -1059,14 +1059,16 @@ export class AccountUI {
       this.chatWith = null;
       this.groupChat = null;
     }
-    this.modal.classList.toggle('docked', this.account.loggedIn && !!this.dock());
+    // in the home screen it opens under the tabs (logged out too), so the tabs at the top always work
+    this.modal.classList.toggle('docked', !!this.dock());
     this.modal.classList.remove('hidden');
     this.render();
     if (this.docked && this.onShow) this.onShow(tab);
   }
-  close() {
+  // force: switching to another tab at the top (the sign up screen comes back when you press PLAY)
+  close(force = false) {
     // can't close the sign up / log in screen until you have an account
-    if (!this.account.loggedIn && this.account.ready) return;
+    if (!force && !this.account.loggedIn && this.account.ready) return;
     const was = this.docked && !this.modal.classList.contains('hidden');
     this.modal.classList.add('hidden');
     this.modal.classList.remove('docked');

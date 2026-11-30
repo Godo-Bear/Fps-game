@@ -2,6 +2,10 @@
 // Add new updates at the top (and bump the version) so players see the NEW badge.
 export const CHANGELOG = [
   {
+    v: '5.83', date: '30 Nov 2026', title: 'Top tabs fixed',
+    items: ['Fixed: the tabs at the top (Locker, Shop, Updates…) did nothing while the sign up screen was showing. It now opens under the tabs, so they always work.'],
+  },
+  {
     v: '5.82', date: '9 Nov 2026', title: 'StudySmartly multiplayer removed',
     items: ['Playing together through StudySmartly has been taken out. Online play works through the game\'s own rooms as before.'],
   },
