@@ -9,7 +9,7 @@ import { BUILD_REACH, MAX_STRUCTURES, STRUCTURES } from '../shared/structures.js
 import { ACHIEVEMENT_IDS } from '../shared/achievements.js';
 import { MASTERY_GUNS, MASTERY_TIERS, addMasteryKills, chooseSkin, cleanMastery } from '../shared/mastery.js';
 import {
-  cleanQuick, cleanQuickText, featuredMode, FEATURED_MODES, cleanSettings, limitFor, makeRoomCode, refundOldEmotes, DEFEND_POINTS, FFA_SPAWNS, FLAG_BASES, GUN_LADDERS, INFECT_DELAY, INFECTED, JUGG_HP, MAPS, MODE_SETTINGS, MP_MAPS,
+  cleanQuick, cleanQuickText, NO_TIME_SECONDS, featuredMode, FEATURED_MODES, cleanSettings, limitFor, makeRoomCode, refundOldEmotes, DEFEND_POINTS, FFA_SPAWNS, FLAG_BASES, GUN_LADDERS, INFECT_DELAY, INFECTED, JUGG_HP, MAPS, MODE_SETTINGS, MP_MAPS,
   MATCH_SECONDS, MAX_HP, MAX_PLAYERS, MODES, POINT, RESPAWN_SECONDS, SUPPLY_EVERY, SUPPLY_FALL, SUPPLY_FIRST, SUPPLY_GUNS, SUPPLY_LAST, SUPPLY_MAX, SUPPLY_REACH, SURVIVORS, TEAM_SPAWNS,
 } from '../shared/modes.js';
 import { cleanWords, filterText, makeFilter, nameBlocked } from '../shared/filter.js';
@@ -2672,6 +2672,12 @@ export class Room extends DurableObject {
         this._hit(b, { id: m.id, dmg: Math.min(Number(m.dmg) || 0, 60), head: !!m.head, melee: !!m.melee });
         break;
       }
+      case 'endmatch':
+        // the host (or an admin) ends the match now, e.g. one with no time or kill limit: whoever's ahead wins
+        if (this.phase !== 'playing' || this._coop || !((p.id === this.hostId && !this._hostless()) || p.admin)) return;
+        this.match.endsAt = 0;
+        this._checkWin();
+        break;
       case 'open':
         // the host lets quick play drop strangers into this room (or not)
         if (p.id !== this.hostId || this._hostless()) return;
@@ -2876,7 +2882,7 @@ export class Room extends DurableObject {
     this.phase = 'playing';
     this.match = {
       set,
-      endsAt: now + (this._coop ? 24 * 3600 : set.time ? set.time * 60 : MATCH_SECONDS) * 1000,
+      endsAt: now + (this._coop ? 24 * 3600 : set.time === 0 ? NO_TIME_SECONDS : set.time ? set.time * 60 : MATCH_SECONDS) * 1000,
       drops: new Map(), // supply drops: id -> { id, x, z, gun, landAt }
       nextDrop: 1,
       dropAt: now + SUPPLY_FIRST * 1000,

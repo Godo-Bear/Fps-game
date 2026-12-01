@@ -2985,6 +2985,10 @@ function pauseFor(title, text) {
   $('pause-title').textContent = title;
   $('pause').querySelector('p').textContent = text;
   $('quit-btn').textContent = game.mode === 'mp' ? 'EXIT MATCH' : 'EXIT TO MENU';
+  // the host (or an admin) can end a PvP match, e.g. one with no time or kill limit
+  const l = mp.lobby;
+  const m = l && MODES[l.mode];
+  $('pause-end').classList.toggle('hidden', !(game.mode === 'mp' && mp.inMatch && m && !m.coop && ((mp.isHost() && !m.event && !l.featured) || mp.me?.admin)));
   $('resume-btn').textContent = title === 'PAUSED' ? 'RESUME' : 'PLAY';
   renderViewBtn();
   showOnly('pause');
@@ -3340,6 +3344,11 @@ function toggleView() {
   renderViewBtn();
   banner(settings.view === 'third' ? '👁 THIRD PERSON' : '👁 FIRST PERSON', 'P to switch · aiming looks down your sights', 'gold', 1.2);
 }
+$('pause-end').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!confirm('End the match for everyone now? Whoever is ahead wins.')) return;
+  mp.send({ t: 'endmatch' });
+});
 function renderViewBtn() {
   $('pause-view').classList.toggle('hidden', !canSwitchView());
   $('pause-view').textContent = `👁 VIEW: ${wantThird() ? 'THIRD' : 'FIRST'} PERSON (P)`;
@@ -5480,6 +5489,13 @@ accountUI.adminActions = {
     if (MODES[mp.lobby.mode]?.event) return 'No bots in events.';
     mp.send({ t: 'bots', n });
     return n ? `${n} bots will play in this room${mp.inMatch ? '' : ' when the match starts'}.` : 'No more bots in this room.';
+  },
+  // admin: end the PvP match you're in (whoever's ahead wins)
+  endMatch() {
+    if (!mp.inMatch) return "You're not in a match.";
+    if (MODES[mp.lobby?.mode]?.coop) return 'Co-op matches end when the squad goes down.';
+    mp.send({ t: 'endmatch' });
+    return 'Match ended.';
   },
   // admin: join any room by its code (private ones too)
   async joinRoom(code) {

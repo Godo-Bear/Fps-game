@@ -987,7 +987,7 @@ export class Multiplayer {
     if (!s) return;
     $('mp-hud').classList.remove('hidden');
     const left = s.left ?? 0;
-    const time = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    const time = this.settings?.time === 0 ? '♾️' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
     let html = '';
     const limit = limitFor(this.mode, this.settings);
     if (this.hns) {
@@ -1022,7 +1022,7 @@ export class Multiplayer {
     } else if (this.teams) {
       html = `<div class="mp-score"><span class="red">${s.sc.red}</span><span class="time">${time}</span><span class="blue">${s.sc.blue}</span></div>`;
       const mode = MODES[this.mode];
-      let obj = `${mode.name} · first to ${limit}`;
+      let obj = `${mode.name} · ${limit === Infinity ? 'no limit' : `first to ${limit}`}`;
       if (this.mode === 'koth' && s.pt) {
         const prog = s.pt.progress;
         const owner = s.pt.owner ? `<b style="color:${TEAM_CSS[s.pt.owner]}">${s.pt.owner.toUpperCase()} holds the point</b>` : 'Point is neutral';
@@ -1041,7 +1041,7 @@ export class Multiplayer {
       const rows = [...s.ps].sort((a, b) => b[10] - a[10]);
       const lead = rows[0];
       const mine = rows.find((r) => r[0] === this.myId);
-      html = `<div class="mp-score"><span class="time">${time}</span></div><div class="mp-obj">You: <b>${mine ? mine[10] : 0}</b> kills · Leader: <b>${lead ? esc(this._name(lead[0])) : '-'}</b> (${lead ? lead[10] : 0}) · first to ${limit}</div>`;
+      html = `<div class="mp-score"><span class="time">${time}</span></div><div class="mp-obj">You: <b>${mine ? mine[10] : 0}</b> kills · Leader: <b>${lead ? esc(this._name(lead[0])) : '-'}</b> (${lead ? lead[10] : 0}) · ${limit === Infinity ? 'no limit' : `first to ${limit}`}</div>`;
     }
     if (this._hudHtml !== html) {
       this._hudHtml = html;

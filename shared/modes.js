@@ -38,12 +38,13 @@ export const SEEKERS = INFECTED;
 // ---- custom match settings: the host picks these in the room lobby, per mode
 const opt = (vals, fmt = String) => vals.map((v) => [v, fmt(v)]);
 const mins = (v) => `${v} min`;
-const TIME = (def = 8, vals = [3, 5, 8, 10, 15]) => ({ key: 'time', label: '⏱️ Time limit', options: opt(vals, mins), def });
+// 0 = no limit: the match goes on until the host ends it (pause menu → END MATCH)
+const TIME = (def = 8, vals = [3, 5, 8, 10, 15]) => ({ key: 'time', label: '⏱️ Time limit', options: [...opt(vals, mins), [0, '♾️ No limit']], def });
 const HP = { key: 'hp', label: '❤️ Player health', options: opt([50, 100, 150, 200], (v) => `${v} HP`), def: 100 };
 const RESPAWN = { key: 'respawn', label: '🔁 Respawn time', options: opt([2, 4, 8], (v) => `${v} s`), def: 4 };
 const DROPS = { key: 'drops', label: '📦 Supply drops', options: [['off', 'Off'], ['normal', 'Normal'], ['often', 'Often']], def: 'normal' };
 const PICKUPS = { key: 'pickups', label: '🔫 Guns on the map', options: [['on', 'On'], ['off', 'Off']], def: 'on' };
-const LIMIT = (label, vals, def) => ({ key: 'limit', label, options: opt(vals), def });
+const LIMIT = (label, vals, def) => ({ key: 'limit', label, options: [...opt(vals), [0, '♾️ No limit']], def });
 export const MODE_SETTINGS = {
   coop: [
     { key: 'wave', label: '🌊 Starting wave', options: opt([1, 5, 10, 15, 20], (v) => `Wave ${v}`), def: 1 },
@@ -92,7 +93,10 @@ export function cleanSettings(mode, raw) {
   return out;
 }
 // the kill / score limit a match is played to
-export const limitFor = (mode, settings) => settings?.limit ?? MODES[mode]?.killLimit ?? MODES[mode]?.scoreLimit;
+// (Infinity when the host picked No limit)
+export const limitFor = (mode, settings) => (settings?.limit === 0 ? Infinity : settings?.limit ?? MODES[mode]?.killLimit ?? MODES[mode]?.scoreLimit);
+// how long a match with no time limit lasts at most (a week: really until the host ends it)
+export const NO_TIME_SECONDS = 7 * 24 * 3600;
 
 // ---- supply drops: crates that parachute in with health and a good gun
 export const SUPPLY_GUNS = ['smg', 'shotgun', 'revolver', 'lmg', 'dmr', 'dmr', 'lmg', 'sniper', 'launcher'];

@@ -1968,6 +1968,9 @@ export class AccountUI {
       <div class="acard"><h4>🤖 AI bots in this room <span class="muted small">(PvP modes; the host picks this in Match settings too)</span></h4>
       <div class="auth inline admin-row"><select id="admin-bots" ${mp ? '' : 'disabled'}><option value="">How many bots…</option>${[0, 1, 2, 3, 4, 5, 6, 7].map((n) => `<option value="${n}">${n ? `${n} bot${n > 1 ? 's' : ''}` : 'No bots'}</option>`).join('')}</select></div>
       </div>
+      <div class="acard"><h4>🏁 End this match <span class="muted small">(PvP; hosts can pick ♾️ No limit for time and kills, then end it from the pause menu)</span></h4>
+      <div class="admin-grid"><button class="btn small ghost" id="admin-endmatch" ${mp ? '' : 'disabled'}>🏁 END THE MATCH I'M IN</button></div>
+      </div>
       <div class="acard"><h4>👥 Teams in this room</h4>
       <div id="admin-teams" class="admin-players"></div>
       </div>
@@ -2416,6 +2419,7 @@ export class AccountUI {
     };
     const vb = document.getElementById('admin-version');
     if (vb) vb.onclick = async () => msg(await act.checkVersion());
+    document.getElementById('admin-endmatch').onclick = () => confirm('End the match for everyone now? Whoever is ahead wins.') && msg(act.endMatch());
     const botsSel = document.getElementById('admin-bots');
     botsSel.onchange = () => botsSel.value !== '' && msg(act.setBots(Number(botsSel.value)));
     const gunSel = document.getElementById('admin-gunpos');

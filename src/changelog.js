@@ -2,6 +2,13 @@
 // Add new updates at the top (and bump the version) so players see the NEW badge.
 export const CHANGELOG = [
   {
+    v: '5.86', date: '1 Dec 2026', title: 'No-limit matches',
+    items: [
+      '♾️ Hosting a PvP game? Set the Time limit and the kills/points to win to ♾️ No limit in Match settings: the match keeps going for as long as you like.',
+      '🏁 The host can end the match any time from the pause menu (END MATCH): whoever is ahead wins.',
+    ],
+  },
+  {
     v: '5.85', date: '30 Nov 2026', title: 'Featured mode every hour',
     items: [
       '🎮 The hourly Outfit Hunt is gone. Instead, every hour there\'s a new featured mode: Team Deathmatch, Co-op Survival, Free-for-all, Capture the Flag, Gun Game, Infection, Capture Point, One in the Chamber, Juggernaut, Defend the Points, Hide and Seek and Extraction, in turn.',
