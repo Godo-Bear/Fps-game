@@ -20,7 +20,7 @@ export const PAID_CHARS = {
 // they have a character an admin gave them (the $10 ones or the Astronaut)
 export const ownsPaidChar = (items) => Object.keys(items || {}).some((k) => k.startsWith('skin_') && items[k]);
 // every character an admin can give: [id, name]. The event ones are all four of their pieces.
-export const GIFT_CHARS = [['swat', '🪖 SWAT'], ['adventurer', '🎒 Adventurer'], ['king', '👑 King'], ['astronaut', '🧑‍🚀 Astronaut'], ['footballer', '⚽ Portugal #7'], ['cricketer', '🏏 India #18']];
+export const GIFT_CHARS = [['swat', '🪖 SWAT'], ['adventurer', '🎒 Adventurer'], ['king', '👑 King'], ['astronaut', '🧑‍🚀 Astronaut'], ['footballer', '⚽ Portugal #7'], ['cricketer', '🏏 India #18'], ['soldier', '🎖️ City Soldier']];
 // The Survivor is everyone's; the others once all four pieces are found (admins have them all).
 // Every character is unlocked for everyone now (the owner's call): SWAT, Adventurer, King, the Astronaut,
 // Portugal #7 and India #18 as well as the Survivor. (Event pieces are still collected, for coins once you have them all.)

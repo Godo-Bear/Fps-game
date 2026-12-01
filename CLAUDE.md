@@ -29,7 +29,8 @@ Before your next push after an upload: `git fetch origin main` and merge it so t
 - The Character Creator (src/character.js, Locker section) is live: `CHARACTERS_LIVE = true` in shared/cosmetics.js, and
   every character is unlocked for everyone (`charUnlocked` in shared/events.js returns true). CHARACTER_MODELS in
   src/character.js holds the 3D characters (Quaternius Survivor, Adventurer, SWAT, King, Astronaut, and the Survivor in the
-  Portugal #7 and India #18 kits).
+  Portugal #7 and India #18 kits, and the City Soldier: a Sketchfab model converted by tools/retarget: bones renamed to the
+  Quaternius ones, feet moved under the root, the SWAT's clips baked on, textures shrunk; credit buh, CC-BY).
 - Halloween has been taken out (no seasons: `_season()` in worker/index.js returns null).
 - Events (admin panel → 🎉 Events, shared/events.js): the admin starts/ends them; everyone joins ONE room (code in the
   event rooms of 20 (GameDB /event/room fills one, then opens the next; normal rooms 16), no host controls; JOIN EVENT button in the Multiplayer menu); mode `event` = Red vs Blue vs zombies

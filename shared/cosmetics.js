@@ -160,7 +160,7 @@ export const LOOK_TOP = [['jacket', 'Jacket'], ['tshirt', 'T-shirt'], ['tank', '
 // Characters: one of the owner's 3D characters (public/models), recoloured. (The blocky soldier is only a
 // stand-in while a character loads, and the look everyone has until the creator launches.)
 // For the 3D ones, hatColor is the colour of their gear (backpack, armour, SWAT kit) and hat 'none' takes it off.
-export const LOOK_MODELS = [['man', 'Survivor'], ['swat', 'SWAT'], ['adventurer', 'Adventurer'], ['king', 'King'], ['astronaut', '🧑‍🚀 Astronaut'], ['footballer', '⚽ Portugal #7'], ['cricketer', '🏏 India #18']];
+export const LOOK_MODELS = [['man', 'Survivor'], ['swat', 'SWAT'], ['adventurer', 'Adventurer'], ['king', 'King'], ['astronaut', '🧑‍🚀 Astronaut'], ['footballer', '⚽ Portugal #7'], ['cricketer', '🏏 India #18'], ['soldier', '🎖️ City Soldier']];
 // each 3D character's own colours (what picking it starts from)
 export const MODEL_COLORS = {
   man: { skin: '#a98a66', hairColor: '#3a2f2f', topColor: '#657378', pants: '#3e3a3a', hatColor: '#ab9f9f' },
@@ -170,11 +170,13 @@ export const MODEL_COLORS = {
   // the Survivor in kits (PAID_CHARS): red shirt, green shorts, red socks; blue kit, white socks
   footballer: { skin: '#d9ab84', hairColor: '#1a1410', topColor: '#b0102a', pants: '#046a38', hatColor: '#b0102a' },
   cricketer: { skin: '#8d5a3b', hairColor: '#100c0a', topColor: '#2f78e6', pants: '#1d4fb8', hatColor: '#f2f2f2' },
+  // its own textures (FIXED_LOOK): these are only for the stand-in while it loads
+  soldier: { skin: '#262626', hairColor: '#2a2420', topColor: '#9a8358', pants: '#8a7550', hatColor: '#4a5236' }, // skin: its gloves (first-person hands), top: its camo sleeves
   // admins only. skin: the visor, hairColor: the stripes, topColor: the suit, pants: its dark parts, hatColor: the panels
   astronaut: { skin: '#383838', hairColor: '#93542b', topColor: '#3b4b49', pants: '#2a3538', hatColor: '#a19893' },
 };
 // characters whose colours are fixed (their own skin, hair and kit): the colour pickers don't change them
-export const FIXED_LOOK = ['footballer', 'cricketer'];
+export const FIXED_LOOK = ['footballer', 'cricketer', 'soldier'];
 // the cricketer's batting gear the player can put on or take off: [look key, label, on by default]
 export const CRICKET_GEAR = [['cgloves', '🧤 Gloves', 'on'], ['cpads', '🦵 Pads', 'on'], ['chelmet', '⛑️ Helmet', 'off'], ['cbat', '🏏 Bat on the back', 'on']];
 // ready-made colours for the Astronaut (any colour works too)

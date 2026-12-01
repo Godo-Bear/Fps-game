@@ -2,6 +2,13 @@
 // Add new updates at the top (and bump the version) so players see the NEW badge.
 export const CHANGELOG = [
   {
+    v: '5.88', date: '1 Dec 2026', title: 'New character: City Soldier',
+    items: [
+      '🎖️ A new character in Locker → Character: the City Soldier, in camo with a helmet, vest, pouches and a backpack. It runs, walks, strafes and falls like the others.',
+      'Model: "City Soldier" by buh on Sketchfab (CC-BY 4.0).',
+    ],
+  },
+  {
     v: '5.87', date: '1 Dec 2026', title: 'Smaller name tags',
     items: ['🏷️ The name tags over other players are smaller now, so they cover less of the screen.'],
   },

@@ -1429,7 +1429,7 @@ export class AccountUI {
               ? `<button class="pick ${L.model === id ? 'on' : ''}" data-look="model" data-v="${id}">${n}</button>`
               : `<button class="pick locked" disabled title="Collect all 4 puzzle pieces in an event to unlock">🔒 ${n} <i>🧩 ${piecesOf(this.account.items, id).length}/4${set ? ` · ${set.rarity}` : ''}</i></button>`;
           }).join('')}</div>
-          ${FIXED_LOOK.includes(L.model) ? `<p class="muted small">This player's skin, hair and kit are fixed: they always look like this.</p>${L.model === 'cricketer' ? gear() : ''}` : colours()}
+          ${FIXED_LOOK.includes(L.model) ? `<p class="muted small">${L.model === 'soldier' ? 'The City Soldier\'s uniform is fixed: it always looks like this. Model: "City Soldier" by buh on Sketchfab (CC-BY 4.0).' : "This player's skin, hair and kit are fixed: they always look like this."}</p>${L.model === 'cricketer' ? gear() : ''}` : colours()}
         </div>
       </div>`;
   }

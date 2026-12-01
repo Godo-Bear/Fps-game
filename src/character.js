@@ -70,6 +70,13 @@ const CHARACTER_MODELS = {
       },
     }),
   },
+  // "City Soldier" by buh on Sketchfab (CC-BY 4.0): its own textures (fixed look), its skeleton renamed and the
+  // SWAT's animations baked onto it (scratch conversion: textures shrunk, the AK it held taken off)
+  soldier: {
+    url: '/models/City Soldier by buh.glb',
+    slots: {},
+    clips: { idle: 'Idle_Gun', run: 'Run', back: 'Run_Back', left: 'Run_Left', right: 'Run_Right', walk: 'Walk', die: 'Death' },
+  },
   // admins only (ADMIN_CHARS)
   astronaut: {
     url: '/models/Astronaut by Quaternius - 3hC2i0CTuO.glb',
