@@ -2,6 +2,10 @@
 // Add new updates at the top (and bump the version) so players see the NEW badge.
 export const CHANGELOG = [
   {
+    v: '5.87', date: '1 Dec 2026', title: 'Smaller name tags',
+    items: ['🏷️ The name tags over other players are smaller now, so they cover less of the screen.'],
+  },
+  {
     v: '5.86', date: '1 Dec 2026', title: 'No-limit matches',
     items: [
       '♾️ Hosting a PvP game? Set the Time limit and the kills/points to win to ♾️ No limit in Match settings: the match keeps going for as long as you like.',

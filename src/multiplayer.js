@@ -14,7 +14,7 @@ const ZOMBIE_GREEN = 0x5d8a2e; // infection: zombie players
 const TEAM_CSS = { red: '#ff5d4d', blue: '#5ea2ff' };
 export const FLAG_BITS = { crouch: 1, aim: 2, climb: 4, slide: 8 };
 
-// Name tags over other players: big, the same size at any distance, green for teammates and red for
+// Name tags over other players: small, the same size at any distance, green for teammates and red for
 // enemies. Teammates show through walls; enemies only when you can actually see them.
 function tagSprite(text, ally) {
   const c = document.createElement('canvas');
@@ -46,7 +46,7 @@ function tagSprite(text, ally) {
   tex.colorSpace = THREE.SRGBColorSpace;
   // sizeAttenuation off: the same size on screen near or far
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: !!ally ? false : true, transparent: true, sizeAttenuation: false }));
-  s.scale.set(0.4, 0.081, 1);
+  s.scale.set(0.24, 0.0486, 1); // 60% of the old size (the owner asked for smaller tags)
   s.renderOrder = 6;
   s.userData.ally = !!ally;
   return s;
